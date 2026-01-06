@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text to Speech Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: rgba(0,0,0,0.6);
+      padding: 30px;
+      border-radius: 20px;
+      width: 400px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      border-radius: 10px;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+      resize: none;
+      margin-bottom: 15px;
+    }
+    select, input[type="range"] {
+      width: 100%;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      padding: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #ff9800;
+      font-size: 16px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #e68900;
+    }
+    label {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Text to Speech</h1>
+    <textarea id="text" placeholder="Enter text here..."></textarea>
+    
+    <label for="voices">Choose Voice:</label>
+    <select id="voices"></select>
+    
+    <label for="rate">Rate: <span id="rate-value">1</span></label>
+    <input type="range" id="rate" min="0.5" max="2" value="1" step="0.1">
+    
+    <label for="pitch">Pitch: <span id="pitch-value">1</span></label>
+    <input type="range" id="pitch" min="0" max="2" value="1" step="0.1">
+    
+    <button onclick="speak()">🔊 Speak</button>
+  </div>
+
+  <script>
+    const textArea = document.getElementById("text");
+    const voicesSelect = document.getElementById("voices");
+    const rate = document.getElementById("rate");
+    const pitch = document.getElementById("pitch");
+    const rateValue = document.getElementById("rate-value");
+    const pitchValue = document.getElementById("pitch-value");
+
+    let voices = [];
+    function loadVoices() {
+      voices = speechSynthesis.getVoices();
+      voicesSelect.innerHTML = '';
+      voices.forEach((voice, i) => {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = `${voice.name} (${voice.lang})`;
+        voicesSelect.appendChild(option);
+      });
+    }
+    speechSynthesis.onvoiceschanged = loadVoices;
+    function speak() {
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+      }
+      const utterance = new SpeechSynthesisUtterance(textArea.value);
+      const selectedVoice = voices[voicesSelect.value];
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+      utterance.rate = rate.value;
+      utterance.pitch = pitch.value;
+      speechSynthesis.speak(utterance);
+    }
+    rate.oninput = () => rateValue.textContent = rate.value;
+    pitch.oninput = () => pitchValue.textContent = pitch.value;
+    window.onload = loadVoices;
+  </script>
+</body>
+</html>
